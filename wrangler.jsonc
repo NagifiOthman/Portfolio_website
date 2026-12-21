@@ -1,0 +1,8 @@
+{
+  // Cloudflare serves the static files in dist/. No Worker code or Astro adapter is needed.
+  // "name" must match the Worker in the Cloudflare dashboard.
+  "name": "portfolio-website",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" }
+}
