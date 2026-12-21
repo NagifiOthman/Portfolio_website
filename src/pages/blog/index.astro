@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SampleTag from '../../components/SampleTag.astro';
+import { formatDate, getPublishedPosts, postMinutes } from '../../data/collections';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Blog"
+  description="What I learned at Nokia and what I'm building on the side, written up in full."
+>
+  <div class="page">
+    <h1 class="page__title">Blog</h1>
+    <p class="page__lede">
+      What I learned at Nokia and what I’m building on the side, written up in full.
+    </p>
+
+    {posts.length === 0 ? (
+      <p class="empty">No posts yet.</p>
+    ) : (
+      <ul class="posts" role="list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <p class="post-item__meta">
+              <span>{post.data.category}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{postMinutes(post)} min read</span>
+              {post.data.sample && <SampleTag />}
+            </p>
+            <h2>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p class="post-item__description">{post.data.description}</p>
+            <p class="post-item__cue" aria-hidden="true">
+              Read the article
+              <Icon name="arrow-right" />
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .posts {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The whole entry is the link's hit area; the title carries the name. */
+  .post-item {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .post-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .post-item h2 {
+    font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+    line-height: 1.12;
+  }
+
+  .post-item h2 a {
+    text-decoration: none;
+  }
+
+  .post-item h2 a::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+  }
+
+  .post-item h2 a:focus-visible {
+    outline: none;
+  }
+
+  .post-item:has(a:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 0.6rem;
+    border-radius: 2px;
+  }
+
+  .post-item__description {
+    max-width: 60ch;
+    color: var(--ink-soft);
+  }
+
+  .post-item__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 0.25em;
+  }
+
+  .post-item__cue :global(.icon) {
+    width: 1.05em;
+    height: 1.05em;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .post-item:hover h2 a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .post-item:hover .post-item__cue {
+    text-decoration-color: currentColor;
+  }
+
+  .post-item:hover .post-item__cue :global(.icon) {
+    transform: translateX(3px);
+  }
+
+  .empty {
+    margin-top: var(--space-l);
+  }
+</style>

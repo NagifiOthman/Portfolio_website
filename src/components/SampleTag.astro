@@ -1,0 +1,11 @@
+---
+/** Marks placeholder content. Remove by replacing the content with the owner's own. */
+interface Props {
+  label?: string;
+}
+const { label = 'Sample' } = Astro.props;
+---
+
+<span class="sample-tag" title="Placeholder content. Replace before publishing.">
+  {label}
+</span>

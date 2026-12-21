@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoStack from '../components/PhotoStack.astro';
+import { Content, frontmatter } from '../data/story.md';
+import { profile } from '../data/profile';
+import { scrapbook } from '../data/scrapbook';
+---
+
+<BaseLayout
+  title="My Story"
+  description="Where I’m from, what I’m curious about, and what I do outside work."
+>
+  <article class="page story">
+    <header>
+      <h1 class="page__title">My Story</h1>
+      <p class="story__written">Written in {frontmatter.written}</p>
+    </header>
+    <div class="prose story__body">
+      <Content />
+    </div>
+    <div class="story__photos">
+      <PhotoStack photos={scrapbook} label={`Photos of ${profile.firstName}`} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .story__written {
+    margin-top: var(--space-s);
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .story__body {
+    margin-top: var(--space-xl);
+  }
+
+  .story__photos {
+    margin-top: var(--space-2xl);
+    padding-inline: 26px;
+  }
+</style>

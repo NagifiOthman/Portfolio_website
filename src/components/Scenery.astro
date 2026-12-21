@@ -1,0 +1,276 @@
+---
+/**
+ * The lake behind every page: one photograph by day, the same view by night, a sheet of tinted
+ * glass over both. Decorative only; nothing here is focusable or announced.
+ *
+ * Source: "Mt. Niblock reflected in Lake Herbert" by Holly Occhipinti, CC BY 2.0
+ * (https://commons.wikimedia.org/wiki/File:Mt._Niblock_reflected_in_Lake_Herbert.jpg),
+ * colour-graded, softened and adapted for night by scripts/make-scenery.mjs.
+ */
+import { getImage } from 'astro:assets';
+import day from '../assets/scenery/day.jpg';
+import dayPortrait from '../assets/scenery/day-portrait.jpg';
+import night from '../assets/scenery/night.jpg';
+import nightPortrait from '../assets/scenery/night-portrait.jpg';
+import stars from '../data/stars.json';
+
+interface Props {
+  /** Night pages load the night photograph up front; other pages only when it is shown. */
+  nightPage: boolean;
+}
+
+const { nightPage } = Astro.props;
+
+const WIDE = [1280, 1920, 2560, 3200];
+const TALL = [720, 1080, 1560];
+// The photo covers the screen from its top edge: full width on wide screens, full height otherwise.
+const WIDE_SIZES = '(min-aspect-ratio: 1535/1000) 100vw, 154vh';
+const TALL_SIZES = '75vh';
+const PORTRAIT = '(max-aspect-ratio: 3/4)';
+
+async function sources(wide: ImageMetadata, tall: ImageMetadata) {
+  const variants = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg') =>
+    (await getImage({ src, widths, format, quality: format === 'avif' ? 55 : 72 })).srcSet
+      .attribute;
+  const fallback = await getImage({ src: wide, width: 1920, format: 'jpg', quality: 74 });
+  return {
+    tallAvif: await variants(tall, TALL, 'avif'),
+    tallWebp: await variants(tall, TALL, 'webp'),
+    wideAvif: await variants(wide, WIDE, 'avif'),
+    wideWebp: await variants(wide, WIDE, 'webp'),
+    wideJpg: await variants(wide, WIDE, 'jpg'),
+    src: fallback.src,
+  };
+}
+
+const dayImages = await sources(day, dayPortrait);
+const nightImages = await sources(night, nightPortrait);
+---
+
+<div class="scenery" aria-hidden="true" data-scenery>
+  <picture class="scenery__photo scenery__day">
+    <source media={PORTRAIT} type="image/avif" srcset={dayImages.tallAvif} sizes={TALL_SIZES} />
+    <source media={PORTRAIT} type="image/webp" srcset={dayImages.tallWebp} sizes={TALL_SIZES} />
+    <source type="image/avif" srcset={dayImages.wideAvif} sizes={WIDE_SIZES} />
+    <source type="image/webp" srcset={dayImages.wideWebp} sizes={WIDE_SIZES} />
+    <img
+      src={dayImages.src}
+      srcset={dayImages.wideJpg}
+      sizes={WIDE_SIZES}
+      alt=""
+      width={day.width}
+      height={day.height}
+      decoding="async"
+      fetchpriority={nightPage ? 'auto' : 'high'}
+    />
+  </picture>
+
+  <div class="scenery__night" data-night>
+    <picture class="scenery__photo">
+      <source media={PORTRAIT} type="image/avif" srcset={nightImages.tallAvif} sizes={TALL_SIZES} />
+      <source media={PORTRAIT} type="image/webp" srcset={nightImages.tallWebp} sizes={TALL_SIZES} />
+      <source type="image/avif" srcset={nightImages.wideAvif} sizes={WIDE_SIZES} />
+      <source type="image/webp" srcset={nightImages.wideWebp} sizes={WIDE_SIZES} />
+      <img
+        src={nightImages.src}
+        srcset={nightImages.wideJpg}
+        sizes={WIDE_SIZES}
+        alt=""
+        width={night.width}
+        height={night.height}
+        decoding="async"
+        loading={nightPage ? 'eager' : 'lazy'}
+      />
+    </picture>
+
+    <div class="scenery__sky" data-night-sky>
+      <svg
+        class="scenery__stars"
+        viewBox={`0 0 ${stars.width} ${stars.height}`}
+        preserveAspectRatio="xMidYMin slice"
+      >
+        {stars.stars.map(([x, y, r, opacity]) => (
+          <circle cx={x} cy={y} r={r} opacity={opacity} />
+        ))}
+      </svg>
+      <svg class="scenery__moon" viewBox="0 0 100 100">
+        <defs>
+          <mask id="crescent">
+            <rect width="100" height="100" fill="white"></rect>
+            <circle cx="66" cy="38" r="36" fill="black"></circle>
+          </mask>
+        </defs>
+        <circle cx="48" cy="52" r="38" mask="url(#crescent)"></circle>
+      </svg>
+    </div>
+  </div>
+
+  <div class="scenery__tint" data-tint></div>
+  <div class="scenery__deep" data-deep-tint></div>
+</div>
+
+<style is:global>
+  .scenery {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    overflow: hidden;
+    background: linear-gradient(var(--scene-day), var(--scene-day-low));
+    pointer-events: none;
+  }
+
+  .scenery__photo,
+  .scenery__photo img,
+  .scenery__night,
+  .scenery__sky,
+  .scenery__tint,
+  .scenery__deep {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .scenery__photo img {
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 0%;
+  }
+
+  /* The night layer is only rendered (and its lazy photograph only fetched) when it shows. */
+  .scenery__night {
+    display: none;
+    opacity: 0;
+    background: linear-gradient(var(--scene-night), var(--scene-night-low));
+  }
+
+  html[data-night-page] .scenery__night,
+  html[data-world='night'] .scenery__night {
+    display: block;
+  }
+
+  html[data-world='night']:not([data-arriving]) .scenery__night {
+    opacity: 1;
+  }
+
+  .scenery__stars {
+    width: 100%;
+    height: 100%;
+    fill: #f4f1ff;
+  }
+
+  .scenery__moon {
+    position: absolute;
+    top: calc(var(--header-h) + 0.25rem);
+    right: calc(var(--inset-x) + 1.5rem);
+    width: clamp(1.75rem, 3.4vw, 3rem);
+    fill: #f6f0dc;
+    filter: drop-shadow(0 0 10px rgb(246 240 220 / 35%));
+  }
+
+  @media (max-width: 40rem) {
+    .scenery__moon {
+      top: 4.25rem;
+      right: 1.25rem;
+    }
+  }
+
+  /*
+   * The glass: a light wash over the whole view, darker where the type sits (the left and
+   * middle, the header band, the prompt at the lower left), clear over the peaks and the lake.
+   */
+  .scenery__tint {
+    --wash: 4 12 20;
+    --base: 0.12;
+    --top: 0.42;
+    --type: 0.62;
+    --left: 0.34;
+    --prompt: 0.66;
+    background:
+      linear-gradient(180deg, rgb(var(--wash) / var(--top)), transparent 24%),
+      radial-gradient(
+        ellipse 64% 44% at 18% 50%,
+        rgb(var(--wash) / var(--type)),
+        rgb(var(--wash) / calc(var(--type) * 0.5)) 55%,
+        transparent
+      ),
+      linear-gradient(90deg, rgb(var(--wash) / var(--left)), transparent 58%),
+      radial-gradient(ellipse 60% 34% at 0% 100%, rgb(var(--wash) / var(--prompt)), transparent),
+      rgb(var(--wash) / var(--base));
+  }
+
+  html[data-world='night'] .scenery__tint {
+    --wash: 2 6 18;
+    --base: 0.1;
+    --top: 0.3;
+    --type: 0.66;
+    --left: 0.3;
+    --prompt: 0.45;
+  }
+
+  /* Phones: the type spans the width, so the darker band runs across the middle. */
+  @media (max-aspect-ratio: 3/4) {
+    .scenery__tint {
+      background:
+        linear-gradient(180deg, rgb(var(--wash) / var(--top)), transparent 16%),
+        radial-gradient(
+          ellipse 130% 26% at 35% 50%,
+          rgb(var(--wash) / var(--type)),
+          rgb(var(--wash) / calc(var(--type) * 0.5)) 60%,
+          transparent
+        ),
+        linear-gradient(0deg, rgb(var(--wash) / var(--prompt)), transparent 20%),
+        rgb(var(--wash) / var(--base));
+    }
+  }
+
+  /* Reading pages, and the homepage once past the first view, sit behind deeper glass. */
+  .scenery__deep {
+    background: var(--tint-deep);
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+  }
+
+  html[data-world='night'] .scenery__deep {
+    background: var(--night-tint-deep);
+  }
+
+  html[data-surface='read'] .scenery__deep,
+  html[data-deep] .scenery__deep {
+    opacity: 1;
+  }
+
+  /* Sunrise: a warm horizon glow, low on the right, and the sun itself. Added by sunrise.ts. */
+  .scenery__dawn {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 55% at 92% 100%, rgb(255 190 130 / 70%), transparent 70%),
+      linear-gradient(0deg, rgb(240 163 107 / 45%), rgb(120 90 140 / 20%) 45%, transparent 75%);
+    opacity: 0;
+  }
+
+  .scenery__sun {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(88px, 12vw, 180px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side,
+      #fff3dc 40%,
+      var(--sun) 58%,
+      rgb(255 200 140 / 35%) 76%,
+      transparent
+    );
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .scenery__tint {
+      background: rgb(5 13 21 / 62%);
+    }
+  }
+</style>

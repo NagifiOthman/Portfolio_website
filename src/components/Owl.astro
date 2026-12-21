@@ -1,0 +1,176 @@
+---
+/**
+ * Original line-drawn owl. Separate groups for body, wings and eyes so each can move on its own.
+ * Asleep (and breathing) by default; awake inside [data-awake] or at night.
+ */
+---
+
+<svg
+  class="owl-art"
+  viewBox="0 0 100 112"
+  width="100"
+  height="112"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g class="owl-art__body">
+    <path class="owl-art__tuft" d="M31 25 C 28 17, 24 11, 20 5 C 28 7.5, 35 12.5, 41 19"></path>
+    <path class="owl-art__tuft" d="M69 25 C 72 17, 76 11, 80 5 C 72 7.5, 65 12.5, 59 19"></path>
+    <path
+      class="owl-art__torso"
+      d="M50 14 C 27 14.5, 17.5 33, 19 58 C 20.5 85, 34 101, 50 101 C 66.5 101, 79.5 85, 81 58 C 82.5 33, 73 13.5, 50 14 Z"
+    ></path>
+    <path
+      class="owl-art__marks"
+      d="M39.5 70 q3 3.6 6 0 M54.5 70 q3 3.6 6 0 M47 77.5 q3 3.6 6 0 M39.5 85 q3 3.6 6 0 M54.5 85 q3 3.6 6 0"
+    ></path>
+  </g>
+  <g class="owl-art__wing owl-art__wing--left" data-wing="left">
+    <path d="M23 51 C 13.5 63, 15 84, 30.5 94.5 C 28 79, 29.5 64, 23 51 Z"></path>
+  </g>
+  <g class="owl-art__wing owl-art__wing--right" data-wing="right">
+    <path d="M77 51 C 86.5 63, 85 84, 69.5 94.5 C 72 79, 70.5 64, 77 51 Z"></path>
+  </g>
+  <g class="owl-art__face">
+    <circle class="owl-art__disc" cx="37" cy="42" r="14.5"></circle>
+    <circle class="owl-art__disc" cx="63" cy="42" r="14.5"></circle>
+    <g class="owl-art__eyes-open">
+      <circle class="owl-art__eye" cx="37" cy="42" r="9.5"></circle>
+      <circle class="owl-art__eye" cx="63" cy="42" r="9.5"></circle>
+      <circle class="owl-art__pupil" cx="38.6" cy="43.6" r="4.8"></circle>
+      <circle class="owl-art__pupil" cx="61.4" cy="43.6" r="4.8"></circle>
+      <circle class="owl-art__glint" cx="40.2" cy="41.6" r="1.5"></circle>
+      <circle class="owl-art__glint" cx="63" cy="41.6" r="1.5"></circle>
+    </g>
+    <g class="owl-art__eyes-closed">
+      <path d="M28.5 42.5 q8.5 6 17 0"></path>
+      <path d="M54.5 42.5 q8.5 6 17 0"></path>
+    </g>
+    <path class="owl-art__beak" d="M46.6 50.5 L50 58.5 L53.4 50.5 Z"></path>
+  </g>
+  <path class="owl-art__feet" d="M41 100 v7.5 M45.5 101 v6.5 M54.5 101 v6.5 M59 100 v7.5"></path>
+</svg>
+
+<style is:global>
+  .owl-art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .owl-art__torso,
+  .owl-art__tuft {
+    fill: var(--maroon);
+    stroke: var(--paper);
+    stroke-width: 2.2;
+  }
+  .owl-art__marks {
+    fill: none;
+    stroke: rgb(255 249 239 / 70%);
+    stroke-width: 1.5;
+  }
+  .owl-art__wing path {
+    fill: var(--maroon-deep);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .owl-art__wing {
+    transform-box: fill-box;
+  }
+  .owl-art__wing--left {
+    transform-origin: 90% 5%;
+  }
+  .owl-art__wing--right {
+    transform-origin: 10% 5%;
+  }
+  .owl-art__disc {
+    fill: rgb(255 249 239 / 14%);
+    stroke: rgb(255 249 239 / 55%);
+    stroke-width: 1.2;
+  }
+  .owl-art__eye {
+    fill: var(--paper);
+  }
+  .owl-art__pupil {
+    fill: #091528;
+  }
+  .owl-art__glint {
+    fill: var(--paper);
+  }
+  .owl-art__eyes-closed path {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.2;
+  }
+  .owl-art__beak {
+    fill: var(--paper);
+  }
+  .owl-art__feet {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.4;
+  }
+
+  /* Asleep by default: eyes shut, a slow breath. Eyes open in 200ms when it wakes. */
+  .owl-art__eyes-open {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0.1);
+    opacity: 0;
+    transition:
+      transform 200ms var(--ease-out),
+      opacity 150ms ease-out;
+  }
+  .owl-art__eyes-closed {
+    transition: opacity 150ms ease-out;
+  }
+  .owl-art {
+    transform-origin: 50% 92%;
+  }
+  :not([data-awake]) > .owl-art {
+    animation: owl-breathe 4.2s ease-in-out infinite;
+  }
+  [data-world='night'] :not([data-awake]) > .owl-art {
+    animation: none;
+  }
+  @keyframes owl-breathe {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: scale(1.03, 1.045);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :not([data-awake]) > .owl-art {
+      animation: none;
+    }
+  }
+  [data-awake] .owl-art__eyes-open,
+  [data-world='night'] .owl-art__eyes-open {
+    transform: none;
+    opacity: 1;
+  }
+  [data-awake] .owl-art__eyes-closed,
+  [data-world='night'] .owl-art__eyes-closed {
+    opacity: 0;
+  }
+
+  /* The flight across the screen. */
+  .owl-flight {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .owl-flight__body {
+    transform-origin: 50% 80%;
+  }
+  .owl-flight .owl-art {
+    animation: none;
+  }
+</style>

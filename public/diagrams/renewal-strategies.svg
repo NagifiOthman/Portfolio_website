@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to adopt a renewed certificate</title>
+  <desc id="desc">Three timelines. Time runs left to right and a dashed line marks the renewal. Reload in place: one pod keeps running and switches from the old certificate to the new one. Rolling restart: two pods are replaced one at a time, so at least one pod is always Ready. Single-replica restart: the only pod stops, there is a short gap with no Ready pod, then a new pod starts with the new certificate.</desc>
+  <defs>
+    <style>
+      text{font-family:Helvetica,Arial,sans-serif;fill:#fff9ef}
+      .h{font:30px Georgia,serif}
+      .sub{font-size:17px;fill:#dae3ef}
+      .name{font-size:21px;font-weight:700}
+      .note{font-size:17px;fill:#dae3ef}
+      .bar{font-size:16px;font-weight:600}
+      .dark{fill:#101e34}
+      .old{fill:#2c4566}
+      .new{fill:#d8e4f2}
+      .start{fill:none;stroke:#99abc2;stroke-width:2;stroke-dasharray:5 5}
+      .gap{fill:#812940}
+      .mark{stroke:#fff9ef;stroke-width:2;stroke-dasharray:6 6}
+    </style>
+  </defs>
+  <rect width="960" height="640" rx="16" fill="#101e34"/>
+  <text x="40" y="58" class="h">Three ways to adopt a renewed certificate</text>
+  <text x="40" y="92" class="sub">Time runs left to right. The dashed line is the moment the certificate is renewed.</text>
+
+  <line x1="430" y1="122" x2="430" y2="540" class="mark"/>
+  <text x="430" y="116" class="note" text-anchor="middle">renewed</text>
+
+  <!-- 1. Reload in place -->
+  <text x="40" y="168" class="name">1. Reload in place</text>
+  <text x="40" y="194" class="note">Same pod, no restart</text>
+  <rect x="300" y="152" width="130" height="40" rx="6" class="old"/>
+  <rect x="430" y="152" width="490" height="40" rx="6" class="new"/>
+  <text x="314" y="178" class="bar">old cert</text>
+  <text x="446" y="178" class="bar dark">same pod, new certificate loaded in place</text>
+
+  <!-- 2. Rolling restart -->
+  <text x="40" y="270" class="name">2. Rolling restart</text>
+  <text x="40" y="296" class="note">One pod at a time,</text>
+  <text x="40" y="318" class="note">at least one stays Ready</text>
+  <rect x="300" y="244" width="190" height="36" rx="6" class="old"/>
+  <rect x="446" y="244" width="64" height="36" rx="6" class="start"/>
+  <rect x="510" y="244" width="410" height="36" rx="6" class="new"/>
+  <text x="314" y="268" class="bar">pod A</text>
+  <text x="526" y="268" class="bar dark">new pod A</text>
+  <rect x="300" y="292" width="330" height="36" rx="6" class="old"/>
+  <rect x="586" y="292" width="64" height="36" rx="6" class="start"/>
+  <rect x="650" y="292" width="270" height="36" rx="6" class="new"/>
+  <text x="314" y="316" class="bar">pod B</text>
+  <text x="666" y="316" class="bar dark">new pod B</text>
+
+  <!-- 3. Single replica -->
+  <text x="40" y="408" class="name">3. Single-replica restart</text>
+  <text x="40" y="434" class="note">A short interruption</text>
+  <rect x="300" y="392" width="190" height="40" rx="6" class="old"/>
+  <rect x="490" y="392" width="96" height="40" rx="6" class="gap"/>
+  <rect x="586" y="392" width="334" height="40" rx="6" class="new"/>
+  <text x="314" y="418" class="bar">only pod</text>
+  <text x="538" y="418" class="bar" text-anchor="middle">no pod</text>
+  <text x="602" y="418" class="bar dark">new pod, new certificate</text>
+
+  <!-- Legend -->
+  <rect x="40" y="566" width="26" height="22" rx="4" class="old"/>
+  <text x="76" y="583" class="note">Ready, old certificate</text>
+  <rect x="270" y="566" width="26" height="22" rx="4" class="new"/>
+  <text x="306" y="583" class="note">Ready, new certificate</text>
+  <rect x="500" y="566" width="26" height="22" rx="4" class="start"/>
+  <text x="536" y="583" class="note">Starting, not Ready yet</text>
+  <rect x="730" y="566" width="26" height="22" rx="4" class="gap"/>
+  <text x="766" y="583" class="note">No Ready pod</text>
+</svg>

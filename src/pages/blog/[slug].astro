@@ -1,0 +1,130 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SampleTag from '../../components/SampleTag.astro';
+import { formatDate, getPublishedPosts, postMinutes, type Post } from '../../data/collections';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  // Listed newest first, so "newer" is the one before and "older" the one after.
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="page article">
+    <header class="article__head">
+      <a class="back-link" href="/blog/">
+        <Icon name="arrow-left" />
+        Back to blog
+      </a>
+      <h1 class="page__title">{post.data.title}</h1>
+      <p class="article__meta">
+        <span>{post.data.category}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{postMinutes(post)} min read</span>
+        {post.data.sample && <SampleTag />}
+      </p>
+    </header>
+
+    <div class="prose article__body">
+      <Content />
+    </div>
+
+    {(newer || older) && (
+      <nav class="article__more" aria-label="More articles">
+        {older && (
+          <a class="article__next" href={`/blog/${older.id}/`}>
+            <span class="article__next-label">Older</span>
+            <span class="article__next-title">{older.data.title}</span>
+          </a>
+        )}
+        {newer && (
+          <a class="article__next" href={`/blog/${newer.id}/`}>
+            <span class="article__next-label">Newer</span>
+            <span class="article__next-title">{newer.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .article__head {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .article__head .back-link {
+    justify-self: start;
+    margin-bottom: var(--space-s);
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .article__body {
+    margin-top: var(--space-xl);
+  }
+
+  .article__more {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-2xl);
+  }
+
+  .article__next {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: var(--space-s);
+    text-decoration: none;
+  }
+
+  .article__next-label {
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .article__next-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: 1.2;
+  }
+
+  .article__next:hover .article__next-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (min-width: 48rem) {
+    .article__more {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .article__next:only-child {
+      grid-column: span 1;
+    }
+  }
+</style>

@@ -1,0 +1,162 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SampleTag from '../../components/SampleTag.astro';
+import { getBugs, postMinutes, type Bug } from '../../data/collections';
+
+export async function getStaticPaths() {
+  const bugs = await getBugs();
+  return bugs.map((bug) => ({ params: { slug: bug.id }, props: { bug } }));
+}
+
+interface Props {
+  bug: Bug;
+}
+
+const { bug } = Astro.props;
+const { Content } = await render(bug);
+---
+
+<BaseLayout title={bug.data.title} description={bug.data.description} noindex>
+  <div class="page night-gate">
+    <h1 class="page__title">Locked, for now.</h1>
+    <p class="page__lede">
+      This story is in the Bug Graveyard. Answer the owl’s puzzle in the terminal below to read it.
+    </p>
+    <noscript>
+      <p class="page__lede">
+        The puzzle needs JavaScript. Everything else on the site works without it.
+      </p>
+    </noscript>
+  </div>
+
+  <article class="page night-world bug" data-reveal>
+    <header class="bug__head">
+      <a class="back-link" href="/after-hours/#graveyard">
+        <Icon name="arrow-left" />
+        Back to the Bug Graveyard
+      </a>
+      <p class="bug__deck">{bug.data.deck}</p>
+      <h1 class="page__title" tabindex="-1">
+        {bug.data.title}
+        {bug.data.sample && <SampleTag label="Sample story" />}
+      </h1>
+      <p class="bug__meta">{postMinutes(bug)} min read</p>
+      <dl class="bug__facts">
+        <div>
+          <dt>Cause of death</dt>
+          <dd>{bug.data.causeOfDeath}</dd>
+        </div>
+        <div>
+          <dt>Symptoms</dt>
+          <dd>{bug.data.symptoms}</dd>
+        </div>
+        <div>
+          <dt>Resurrection</dt>
+          <dd>{bug.data.resurrection}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{bug.data.status}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="prose bug__body">
+      <Content />
+    </div>
+
+    <p class="bug__end">
+      <a class="back-link" href="/after-hours/#graveyard">
+        <Icon name="arrow-left" />
+        Back to the Bug Graveyard
+      </a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .bug {
+    width: min(100% - 2 * var(--gutter), 48rem);
+  }
+
+  .bug__head {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .bug__head .back-link {
+    justify-self: start;
+    margin-bottom: var(--space-s);
+  }
+
+  .bug__deck,
+  .bug__facts dt {
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  h1:focus {
+    outline: none;
+  }
+
+  .bug__meta {
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .bug__facts {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: var(--space-m);
+    padding-block: var(--space-m);
+    border-block: 1px solid var(--rule);
+    font-size: var(--text-sm);
+  }
+
+  .bug__facts div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .bug__facts dt {
+    padding-top: 0.15rem;
+  }
+
+  .bug__body {
+    margin-top: var(--space-xl);
+  }
+
+  /* Each section of the story starts on a fresh rule, so the long read has landmarks. */
+  .bug__body :global(h2) {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--rule);
+  }
+
+  .bug__end {
+    margin-top: var(--space-2xl);
+  }
+
+  /* Gate or story, decided before first paint by the unlock flag. */
+  .night-world {
+    display: none;
+  }
+
+  :global(html[data-unlocked]) .night-world {
+    display: block;
+  }
+
+  :global(html[data-unlocked]) .night-gate {
+    display: none;
+  }
+
+  @media (max-width: 30rem) {
+    .bug__facts div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

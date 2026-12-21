@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import RecruiterDialog from '../components/RecruiterDialog.astro';
+import Scenery from '../components/Scenery.astro';
+import Terminal from '../components/Terminal.astro';
+import { getNightRoutes } from '../data/collections';
+import { fullName } from '../data/profile';
+import { bootTheme, decideTheme } from '../scripts/theme';
+import { KEYS } from '../scripts/unlock';
+
+interface Props {
+  title?: string;
+  description: string;
+  noindex?: boolean;
+  /**
+   * `landing`: a full-screen first view over clear glass; the page places its own terminal.
+   * `read`: a reading page behind deeper glass, with the terminal after the content.
+   */
+  surface?: 'landing' | 'read';
+}
+
+const { title, description, noindex = false, surface = 'read' } = Astro.props;
+const pageTitle = title ? `${title} · ${fullName}` : fullName;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const nightPage = Astro.url.pathname.startsWith('/after-hours/');
+const nightRoutes = JSON.stringify(await getNightRoutes()).replace(/</g, '\\u003c');
+
+// Unlock state and theme are applied before first paint, so nothing flashes.
+// The same functions are unit-tested in tests/unit/theme.test.ts.
+const boot = `(${bootTheme})(${JSON.stringify(KEYS)}, ${nightPage}, ${decideTheme});`;
+---
+
+<!doctype html>
+<html lang="en" data-surface={surface} data-night-page={nightPage ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#1d3a4a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/bodoni-moda-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/schibsted-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline set:html={boot} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <Scenery nightPage={nightPage} />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {surface === 'read' && (
+      <div class="page-terminal">
+        <Terminal placement="inline" />
+      </div>
+    )}
+    <Footer />
+    <RecruiterDialog />
+    <script type="application/json" id="night-routes" set:html={nightRoutes} />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+
+  :global(html[data-surface='read']) main {
+    padding-top: var(--header-h);
+  }
+
+  .page-terminal {
+    width: min(100% - 2 * var(--gutter), var(--content));
+    margin-inline: auto;
+    padding-block: var(--space-xl) var(--space-l);
+  }
+
+  /* While the owl flies in, hold the night page back; it fades in once the owl has gone. */
+  :global(html[data-arriving] [data-reveal]),
+  :global(html[data-greeting-pending] [data-reveal]) {
+    opacity: 0;
+  }
+</style>

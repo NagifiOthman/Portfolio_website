@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1696" width="1080" height="1696" role="img" aria-labelledby="title desc">
+  <title id="title">Where PostgreSQL rejected the TLS 1.3 handshake</title>
+  <desc id="desc">A full mutual TLS handshake using PostgreSQL SSLRequest. Time flows down. Both parties establish handshake keys. The server authenticates successfully. The client then sends a renewed certificate but signs CertificateVerify using its previous private key. PostgreSQL cannot verify the signature and returns fatal decrypt_error. After the key is refreshed, verification and client Finished succeed.</desc>
+  <defs>
+    <style>
+      text{font-family:Helvetica,Arial,sans-serif;fill:#fff9ef}
+      .heading{font:42px Georgia,serif}
+      .phase{font-size:18px;font-weight:700;letter-spacing:1.6px}
+      .label{font-size:23px;font-weight:700}
+      .msg{font:600 22px 'Courier New',monospace;text-anchor:middle}
+      .note{font-size:20px;fill:#dae3ef;text-anchor:middle}
+      .body{font-size:20px}
+      .center{text-anchor:middle}
+      .lane{fill:none;stroke:#99abc2;stroke-width:2;stroke-dasharray:6 7}
+      .wire{fill:none;stroke:#fff9ef;stroke-width:2.5;marker-end:url(#tip)}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#fff9ef"/>
+    </marker>
+    <path id="send" class="wire" d="M90 0H990"/>
+    <path id="reply" class="wire" d="M990 0H90"/>
+  </defs>
+  <rect width="1080" height="1696" rx="16" fill="#101e34"/>
+  <text x="42" y="60" class="heading">One handshake, two proofs of identity</text>
+  <text x="44" y="100" class="body">PostgreSQL · Full TLS 1.3 with client authentication · Read top to bottom</text>
+  <rect x="38" y="128" width="436" height="86" rx="10" fill="#293f60"/>
+  <rect x="606" y="128" width="436" height="86" rx="10" fill="#293f60"/>
+  <text x="256" y="162" class="label center">Client · NSP application</text>
+  <text x="256" y="193" class="note">JDBC driver reads a derived DER key</text>
+  <text x="824" y="162" class="label center">Server · PostgreSQL</text>
+  <text x="824" y="193" class="note">Requests a client certificate</text>
+  <path class="lane" d="M90 214V1120M990 214V1120"/>
+  <text x="540" y="251" class="phase center">01   /   POSTGRESQL NEGOTIATION</text>
+  <text x="540" y="291" class="msg">SSLRequest</text>
+  <use href="#send" y="304"/>
+  <text x="540" y="335" class="note">On a new TCP connection, the client asks to start TLS.</text>
+  <text x="540" y="377" class="msg">S</text>
+  <use href="#reply" y="390"/>
+  <text x="540" y="420" class="note">The server accepts. The TLS handshake starts here.</text>
+  <rect x="130" y="444" width="820" height="39" rx="6" fill="#203552"/>
+  <text x="540" y="470" class="phase center">02   /   NEGOTIATE THE SESSION</text>
+  <text x="540" y="517" class="msg">ClientHello</text>
+  <use href="#send" y="530"/>
+  <text x="540" y="560" class="note">Offers TLS versions, cipher suites, signature algorithms and a key share.</text>
+  <text x="540" y="602" class="msg">ServerHello</text>
+  <use href="#reply" y="615"/>
+  <text x="540" y="645" class="note">Selects TLS 1.3 and a cipher suite; supplies the server's key share.</text>
+  <text x="540" y="675" class="note">Both derive handshake keys. Subsequent handshake messages are encrypted.</text>
+  <rect x="130" y="699" width="820" height="39" rx="6" fill="#203552"/>
+  <text x="540" y="725" class="phase center">03   /   THE CLIENT VERIFIES POSTGRESQL</text>
+  <text x="540" y="773" class="msg">EncryptedExtensions</text>
+  <use href="#reply" y="786"/>
+  <text x="540" y="814" class="note">Confirms additional negotiated parameters.</text>
+  <text x="540" y="853" class="msg">CertificateRequest</text>
+  <use href="#reply" y="866"/>
+  <text x="540" y="894" class="note">PostgreSQL asks for a client certificate and specifies acceptable signatures.</text>
+  <text x="540" y="933" class="msg">Certificate  [server]</text>
+  <use href="#reply" y="946"/>
+  <text x="540" y="974" class="note">The client checks the server certificate chain under its trust policy.</text>
+  <text x="540" y="1013" class="msg">CertificateVerify  [server]</text>
+  <use href="#reply" y="1026"/>
+  <text x="540" y="1054" class="note">The client verifies the server's signature. This proof succeeds.</text>
+  <text x="540" y="1093" class="msg">Finished  [server]</text>
+  <use href="#reply" y="1106"/>
+  <text x="540" y="1134" class="note">The client verifies the server's transcript MAC. Now it must authenticate.</text>
+  <rect x="130" y="1156" width="820" height="39" rx="6" fill="#203552"/>
+  <text x="540" y="1182" class="phase center">04   /   POSTGRESQL VERIFIES THE CLIENT</text>
+  <path class="lane" d="M90 1120V1284M990 1120V1284"/>
+  <text x="540" y="1229" class="msg">Certificate  [client]</text>
+  <use href="#send" y="1242"/>
+  <text x="540" y="1270" class="note">The renewed certificate tells PostgreSQL to use the NEW public key.</text>
+  <rect x="38" y="1290" width="1004" height="218" rx="12" fill="#812940"/>
+  <text x="540" y="1327" class="msg">CertificateVerify  [client]   /   FAILURE</text>
+  <use href="#send" y="1342"/>
+  <text x="540" y="1376" class="body center">Client signs the TLS client context and transcript hash with the OLD private key.</text>
+  <text x="540" y="1407" class="body center">PostgreSQL checks with the NEW public key. The signature does not verify.</text>
+  <text x="540" y="1452" class="msg">Alert: fatal decrypt_error (51)</text>
+  <use href="#reply" y="1467"/>
+  <text x="540" y="1493" class="body center">The server sends the alert. The client receives it. The connection closes.</text>
+  <text x="42" y="1550" class="phase">05   /   WHAT CHANGES AFTER REGENERATING THE DER KEY?</text>
+  <text x="540" y="1592" class="msg">Finished  [client, accepted only on success]</text>
+  <use href="#send" y="1605"/>
+  <text x="540" y="1637" class="note">With a matching signature, PostgreSQL can verify the client's Finished MAC.</text>
+  <text x="540" y="1668" class="note">TLS completes. PostgreSQL startup and database authentication can proceed.</text>
+</svg>

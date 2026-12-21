@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Career from '../components/Career.astro';
+import Highlights from '../components/Highlights.astro';
+import Icon from '../components/Icon.astro';
+import PhotoStack from '../components/PhotoStack.astro';
+import SampleTag from '../components/SampleTag.astro';
+import Terminal from '../components/Terminal.astro';
+import { profile } from '../data/profile';
+import { scrapbook } from '../data/scrapbook';
+
+const { firstName, lastName, tagline, role, intro } = profile;
+---
+
+<BaseLayout description={`${firstName} ${lastName}. ${tagline}`} surface="landing">
+  <section class="first-view" aria-labelledby="hero-title" data-first-view>
+    <div class="hero">
+      <h1 id="hero-title">
+        Hi, I’m <em>{firstName}.</em>
+      </h1>
+      <p class="hero__sub">{tagline}</p>
+    </div>
+    <div class="first-view__terminal">
+      <Terminal placement="landing" />
+    </div>
+  </section>
+
+  <section class="wrap about" aria-labelledby="about-title">
+    <div class="about__photos">
+      <PhotoStack photos={scrapbook} label={`Photos of ${firstName}`} />
+    </div>
+    <div class="about__copy">
+      <h2 id="about-title">
+        {role.value}
+        {role.sample && <SampleTag />}
+      </h2>
+      <p class="about__intro">
+        {intro.value}
+        {intro.sample && <SampleTag />}
+      </p>
+      <div class="about__actions">
+        <button class="button" type="button" data-open-brief>
+          Me in 30 seconds
+        </button>
+        <a class="text-link" href="/story/">
+          Read my story
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Career />
+  <Highlights />
+</BaseLayout>
+
+<style>
+  /* The first view is the lake: type on the left, the prompt at the lower left, nothing else. */
+  .first-view {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding: var(--header-h) var(--hero-x) calc(var(--header-h) + 0.5rem);
+    text-shadow: var(--text-shadow);
+  }
+
+  .hero h1 {
+    font-size: var(--text-hero);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+  }
+
+  .hero__sub {
+    margin-top: clamp(0.75rem, 2.4vh, 1.4rem);
+    font-size: var(--text-hero-sub);
+    line-height: 1.4;
+  }
+
+  .first-view__terminal {
+    position: absolute;
+    left: var(--inset-x);
+    bottom: clamp(0.5rem, 2.6vh, 1.5rem);
+    width: min(36rem, 100% - 2 * var(--inset-x));
+  }
+
+  .about {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .about__photos {
+    padding-inline: 26px;
+  }
+
+  .about__copy h2 {
+    font-size: var(--text-h2);
+    max-width: 18ch;
+  }
+
+  .about__intro {
+    max-width: 46ch;
+    margin-top: var(--space-m);
+    color: var(--ink-soft);
+    font-size: var(--text-lg);
+  }
+
+  .about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+
+  @media (min-width: 54rem) {
+    .about {
+      grid-template-columns: minmax(0, 40fr) minmax(0, 55fr);
+      column-gap: 5%;
+    }
+
+    .about__photos {
+      padding-inline: 0;
+    }
+  }
+</style>

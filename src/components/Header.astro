@@ -1,0 +1,195 @@
+---
+import { profile } from '../data/profile';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+---
+
+<header class="site-header">
+  <a class="wordmark" href="/">
+    {profile.firstName} {profile.lastName}
+  </a>
+
+  <button
+    class="menu-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="site-nav"
+    data-menu-toggle
+  >
+    <span class="menu-toggle__bars" aria-hidden="true"></span>
+    <span data-menu-label>Menu</span>
+  </button>
+
+  <nav class="site-nav" id="site-nav" aria-label="Main" data-open="false">
+    <ul role="list">
+      <li>
+        <a href="/story/" aria-current={current('/story/')}>
+          My Story
+        </a>
+      </li>
+      <li>
+        <a href="/blog/" aria-current={current('/blog/')}>
+          Blog
+        </a>
+      </li>
+      <li>
+        <a href="/after-hours/" data-locked-link aria-current={current('/after-hours/')}>
+          For Tech Nerds Only
+          <span class="visually-hidden lock-status">(locked)</span>
+        </a>
+      </li>
+      <li>
+        <a href="/resume/" aria-current={current('/resume/')}>
+          Resume
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  /* No bar: the wordmark and links sit straight on the glass. */
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    min-height: var(--header-h);
+    padding-inline: var(--inset-x);
+    text-shadow: var(--text-shadow);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-serif);
+    font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2.2vw, 2rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(0.9375rem, 0.85rem + 0.25vw, 1.0625rem);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
+  }
+
+  :global(html[data-unlocked]) .lock-status {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    margin-inline-end: -0.5rem;
+    padding: 0.5rem;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .menu-toggle__bars,
+  .menu-toggle__bars::before {
+    display: block;
+    width: 1.1rem;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .menu-toggle__bars {
+    position: relative;
+    transform: translateY(-3px);
+  }
+
+  .menu-toggle__bars::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars {
+    transform: rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bars::before {
+    transform: translateY(-6px) rotate(-90deg);
+  }
+
+  @media (max-width: 47.99rem) {
+    :global(.js) .menu-toggle {
+      display: inline-flex;
+    }
+
+    .site-header {
+      flex-wrap: wrap;
+    }
+
+    .site-nav {
+      width: 100%;
+      padding-bottom: var(--space-s);
+    }
+
+    .site-nav ul {
+      flex-wrap: wrap;
+    }
+
+    /* The open menu covers the view on the same dark glass, without a box. */
+    :global(.js) .site-nav {
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      width: auto;
+      padding: var(--space-m) var(--inset-x);
+      background: rgb(4 11 20 / 92%);
+    }
+
+    :global(.js) .site-nav ul {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    :global(.js) .site-nav[data-open='false'] {
+      display: none;
+    }
+
+    :global(html:has(.site-nav[data-open='true'])) .site-header {
+      position: fixed;
+      background: rgb(4 11 20 / 92%);
+    }
+
+    :global(.js) .site-nav a {
+      min-height: 56px;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+    }
+  }
+</style>
