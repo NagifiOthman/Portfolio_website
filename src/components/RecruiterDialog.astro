@@ -1,0 +1,208 @@
+---
+import Icon from './Icon.astro';
+import SampleTag from './SampleTag.astro';
+import { profile } from '../data/profile';
+import { formatRange, getInternships } from '../data/collections';
+
+const internships = await getInternships();
+const strongest = internships.find((entry) => entry.data.featured) ?? internships[0];
+const { role, currentGoal, skills, education, links, resumePdf } = profile;
+
+const anySample =
+  [role, currentGoal, skills, education].some((field) => field.sample) ||
+  Boolean(strongest?.data.sample);
+---
+
+<dialog class="brief" aria-labelledby="brief-title" data-brief>
+  <div class="brief__inner">
+    <div class="brief__head">
+      <h2 id="brief-title">Me in 30 seconds{anySample && <SampleTag label="Sample details" />}</h2>
+      <button class="brief__close" type="button" data-brief-close>
+        <Icon name="close" />
+        Close
+      </button>
+    </div>
+
+    <p class="brief__note" data-brief-note hidden></p>
+
+    <dl class="brief__facts">
+      <div>
+        <dt>Role</dt>
+        <dd>{role.value}</dd>
+      </div>
+      <div>
+        <dt>Current goal</dt>
+        <dd>{currentGoal.value}</dd>
+      </div>
+      {strongest && (
+        <div>
+          <dt>Strongest experience</dt>
+          <dd>
+            {strongest.data.role}, {strongest.data.organization}
+            <span class="brief__dates">
+              {formatRange(strongest.data.start, strongest.data.end)}
+            </span>
+          </dd>
+        </div>
+      )}
+      <div>
+        <dt>Core skills</dt>
+        <dd>{skills.value.join(', ')}</dd>
+      </div>
+      <div>
+        <dt>Education</dt>
+        <dd>{education.value}</dd>
+      </div>
+      <div>
+        <dt>Contact</dt>
+        <dd>
+          {links.email ? (
+            <a href={`mailto:${links.email}`}>{links.email}</a>
+          ) : (
+            <span class="brief__missing">Email not added yet</span>
+          )}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="brief__actions">
+      <a class="button" href="/resume/">
+        View resume
+      </a>
+      {resumePdf && (
+        <a class="text-link" href={resumePdf} download>
+          Download PDF
+        </a>
+      )}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .brief {
+    width: min(100% - 2rem, 36rem);
+    max-height: min(100% - 2rem, 44rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    background: var(--navy-deep);
+    color: var(--ink);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%);
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 220ms ease-out,
+      transform 320ms var(--ease-out),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+
+  .brief:not([open]) {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  @starting-style {
+    .brief[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  .brief::backdrop {
+    background: rgb(3 9 20 / 72%);
+  }
+
+  .brief__inner {
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  .brief__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brief__head h2 {
+    font-size: var(--text-h3);
+  }
+
+  .brief__close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .brief__close :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .brief__note {
+    margin-top: var(--space-s);
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--maroon);
+    font-weight: 600;
+  }
+
+  .brief__note[hidden] {
+    display: none;
+  }
+
+  .brief__facts {
+    margin-top: var(--space-m);
+  }
+
+  .brief__facts > div {
+    display: grid;
+    gap: 0.15rem 1.25rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .brief__facts > div:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  dt {
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .brief__dates {
+    display: block;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .brief__missing {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .brief__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+
+  @media (min-width: 34rem) {
+    .brief__facts > div {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

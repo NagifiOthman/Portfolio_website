@@ -1,0 +1,152 @@
+---
+import Icon from './Icon.astro';
+import SampleTag from './SampleTag.astro';
+import { bugPath, getBugs } from '../data/collections';
+
+const bugs = await getBugs();
+---
+
+<section class="wrap graveyard" id="graveyard" aria-labelledby="graveyard-title">
+  <h2 id="graveyard-title">Bug Graveyard</h2>
+  <p class="graveyard__lede">
+    The bugs I learned the most from, start to finish: what broke, what I tried, and what fixed it.
+  </p>
+
+  {bugs.length === 0 ? (
+    <p>No stories here yet.</p>
+  ) : (
+    <ol class="graves" role="list">
+      {bugs.map((bug) => (
+        <li class="grave">
+          <svg class="grave__stone" viewBox="0 0 40 48" width="34" height="41" aria-hidden="true">
+            <path d="M6 44 V18 a14 14 0 0 1 28 0 V44" />
+            <path d="M13 22 h14 M13 28 h14 M15 34 h10" />
+            <path d="M2 44 h36" />
+          </svg>
+          <div class="grave__body">
+            <p class="grave__deck">{bug.data.deck}</p>
+            <h3>
+              <a href={bugPath(bug)}>{bug.data.title}</a>
+              {bug.data.sample && <SampleTag label="Sample story" />}
+            </h3>
+            <dl class="grave__facts">
+              <div>
+                <dt>Cause of death</dt>
+                <dd>{bug.data.causeOfDeath}</dd>
+              </div>
+              <div>
+                <dt>Symptoms</dt>
+                <dd>{bug.data.symptoms}</dd>
+              </div>
+              <div>
+                <dt>Resurrection</dt>
+                <dd>{bug.data.resurrection}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{bug.data.status}</dd>
+              </div>
+            </dl>
+            <a class="text-link" href={bugPath(bug)} aria-hidden="true" tabindex="-1">
+              Read the full story
+              <Icon name="arrow-right" />
+            </a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+</section>
+
+<style>
+  .graveyard {
+    padding-block: var(--space-2xl) var(--space-xl);
+    scroll-margin-top: var(--space-l);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+  }
+
+  .graveyard__lede {
+    max-width: 52ch;
+    margin-top: var(--space-s);
+    color: var(--ink-soft);
+  }
+
+  .graves {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  .grave {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: start;
+  }
+
+  .grave__stone {
+    margin-top: 0.4rem;
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .grave__body {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 62ch;
+  }
+
+  .grave__deck {
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .grave h3 {
+    font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+    line-height: 1.12;
+  }
+
+  .grave h3 a {
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .grave__facts {
+    display: grid;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.25rem;
+    font-size: var(--text-sm);
+  }
+
+  .grave__facts div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .grave__facts dt {
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    padding-top: 0.15rem;
+  }
+
+  .grave__body .text-link {
+    justify-self: start;
+  }
+
+  @media (max-width: 30rem) {
+    .grave__facts div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

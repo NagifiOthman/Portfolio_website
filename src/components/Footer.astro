@@ -1,0 +1,74 @@
+---
+import { profile } from '../data/profile';
+
+const { links, firstName, lastName } = profile;
+const year = new Date().getFullYear();
+// Only real destinations are shown; empty links stay out of the page.
+const items = [
+  links.email && { label: 'Email', href: `mailto:${links.email}` },
+  links.github && { label: 'GitHub', href: links.github },
+  links.linkedin && { label: 'LinkedIn', href: links.linkedin },
+  { label: 'Resume', href: '/resume/' },
+].filter((item): item is { label: string; href: string } => Boolean(item));
+---
+
+<footer class="site-footer">
+  <ul class="site-footer__links" role="list">
+    {items.map((item) => (
+      <li>
+        <a href={item.href}>{item.label}</a>
+      </li>
+    ))}
+  </ul>
+  <p class="site-footer__small">
+    © {year} {firstName} {lastName}
+  </p>
+  <p class="site-footer__small site-footer__credit">
+    Landscape:
+    <a href="https://commons.wikimedia.org/wiki/File:Mt._Niblock_reflected_in_Lake_Herbert.jpg">
+      “Mt. Niblock reflected in Lake Herbert”
+    </a>
+    by Holly Occhipinti,
+    <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Colours, softening and the
+    night version are mine.
+  </p>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-l);
+    padding: var(--space-l) var(--inset-x) var(--space-m);
+    text-shadow: var(--text-shadow);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .site-footer__small {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
+  }
+
+  .site-footer__credit {
+    flex-basis: 100%;
+    max-width: 70ch;
+  }
+
+  .site-footer__credit a {
+    display: inline;
+  }
+</style>

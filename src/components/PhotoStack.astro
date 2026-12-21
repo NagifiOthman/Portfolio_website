@@ -1,0 +1,242 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import SampleTag from './SampleTag.astro';
+import type { Photo } from '../data/scrapbook';
+
+interface Props {
+  photos: Photo[];
+  label?: string;
+}
+
+const { photos, label = 'Photos' } = Astro.props;
+const anySample = photos.some((photo) => photo.sample);
+---
+
+<section class="stack" aria-roledescription="carousel" aria-label={label} data-photo-stack>
+  <div class="stack__deck" data-deck>
+    {photos.map((photo, i) => (
+      <article
+        class="card"
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${i + 1} of ${photos.length}`}
+        data-card
+        data-pos={Math.min(i, 3)}
+        data-flipped="false"
+        inert={i !== 0}
+      >
+        <div class="card__inner">
+          <figure class="card__face card__front" data-front>
+            <Image
+              class="card__photo"
+              src={photo.image}
+              alt={photo.alt}
+              widths={[360, 540, 720, 960]}
+              sizes="(min-width: 54rem) 420px, 82vw"
+              style={photo.focus ? `object-position: ${photo.focus}` : undefined}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+            />
+            <figcaption class="card__caption">{photo.caption}</figcaption>
+          </figure>
+          {photo.story && (
+            <div class="card__face card__back" data-back inert>
+              <p class="card__note">{photo.story}</p>
+            </div>
+          )}
+        </div>
+        {/* Only photos with a note on the back can be turned over. */}
+        {photo.story && (
+          <button class="card__flip" type="button" aria-pressed="false" data-flip>
+            <span class="visually-hidden" data-flip-label>
+              Flip photo to read the note
+            </span>
+          </button>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <div class="stack__controls">
+    <button class="stack__button" type="button" data-prev>
+      <Icon name="chevron-left" />
+      <span class="visually-hidden">Previous photo</span>
+    </button>
+    <p class="stack__position" aria-hidden="true" data-position>
+      1 / {photos.length}
+    </p>
+    <button class="stack__button" type="button" data-next>
+      <Icon name="chevron-right" />
+      <span class="visually-hidden">Next photo</span>
+    </button>
+    {anySample && <SampleTag label="Sample photos" />}
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-announcer></p>
+</section>
+
+<style>
+  .stack {
+    width: 100%;
+    max-width: 26.25rem;
+    margin-inline: auto;
+  }
+
+  .stack__deck {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    perspective: 1400px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 85%;
+    transition:
+      transform 480ms var(--ease-out),
+      opacity 300ms ease-out;
+  }
+
+  .card[data-pos='0'] {
+    z-index: 3;
+    transform: translateX(var(--drag, 0px));
+  }
+
+  .card[data-pos='0'][style*='--drag'] {
+    transition: none;
+  }
+
+  .card[data-pos='1'] {
+    z-index: 2;
+    transform: translate(-16px, 10px) rotate(-5deg) scale(0.97);
+  }
+
+  .card[data-pos='2'] {
+    z-index: 1;
+    transform: translate(18px, 14px) rotate(4deg) scale(0.95);
+  }
+
+  .card[data-pos='3'] {
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  .card__inner {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 650ms var(--ease-out);
+  }
+
+  .card[data-flipped='true'] .card__inner {
+    transform: rotateY(180deg);
+  }
+
+  .card__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem 0.7rem 0;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink-on-paper);
+    box-shadow: var(--shadow-photo);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card__front :global(.card__photo) {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+
+  .card[data-pos]:not([data-pos='0']) .card__front :global(.card__photo) {
+    filter: brightness(0.85) saturate(0.9);
+  }
+
+  .card__caption {
+    padding: 0.55rem 0.25rem 0.7rem;
+    font-family: var(--font-hand);
+    font-size: 1.125rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .card__back {
+    transform: rotateY(180deg);
+    justify-content: center;
+    padding: 2rem 1.75rem;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(1.9rem - 1px),
+        rgb(32 53 82 / 14%) calc(1.9rem - 1px) 1.9rem
+      ),
+      var(--paper);
+  }
+
+  .card__note {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-style: italic;
+    line-height: 1.9rem;
+  }
+
+  .card__flip {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+  }
+
+  .card__flip:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .stack__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+
+  .stack__button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 150ms ease-out;
+  }
+
+  .stack__button:hover {
+    background: rgb(251 246 236 / 12%);
+  }
+
+  .stack__button :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .stack__position {
+    min-width: 3.5rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+</style>

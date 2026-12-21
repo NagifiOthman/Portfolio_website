@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+
+const pdf = profile.resumePdf;
+const fileName = pdf?.split('/').at(-1);
+---
+
+<BaseLayout title="Resume" description="My resume as a PDF, to read here or download.">
+  <div class="page resume">
+    <h1 class="page__title">Resume</h1>
+
+    {pdf ? (
+      <>
+        <p class="page__lede">One page: my internships at Nokia, projects, skills and education.</p>
+        <div class="resume__actions">
+          <a class="button" href={pdf} download={fileName}>
+            <Icon name="download" />
+            Download resume
+          </a>
+          <a class="text-link" href={pdf} target="_blank" rel="noopener">
+            Open in a new tab
+            <Icon name="external" />
+            <span class="visually-hidden">(PDF, opens in a new tab)</span>
+          </a>
+        </div>
+        <p class="resume__file">PDF · {fileName}</p>
+
+        <object
+          class="resume__preview"
+          data={pdf}
+          type="application/pdf"
+          aria-label="Resume preview"
+        >
+          <p class="resume__fallback">
+            Your browser can’t show the PDF here. Download it or open it in a new tab instead.
+          </p>
+        </object>
+        <p class="resume__fallback resume__fallback--small">
+          On a small screen the PDF is easier to read on its own. Download it or open it in a new
+          tab.
+        </p>
+      </>
+    ) : (
+      <p class="page__lede">The PDF isn’t ready yet.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .resume {
+    width: min(100% - 2 * var(--gutter), 60rem);
+  }
+
+  .resume__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+
+  .resume__file {
+    margin-top: var(--space-s);
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+  }
+
+  .resume__preview {
+    display: block;
+    width: 100%;
+    height: min(86vh, 70rem);
+    margin-top: var(--space-xl);
+    border: 0;
+    border-radius: var(--radius);
+    background: rgb(251 246 236 / 8%);
+  }
+
+  .resume__fallback {
+    padding: var(--space-l);
+    color: var(--ink-soft);
+  }
+
+  .resume__fallback--small {
+    display: none;
+    margin-top: var(--space-l);
+    padding: 0;
+  }
+
+  /* Phones rarely show an embedded PDF well: offer the file itself instead. */
+  @media (max-width: 47.99rem) {
+    .resume__preview {
+      display: none;
+    }
+
+    .resume__fallback--small {
+      display: block;
+    }
+  }
+</style>
