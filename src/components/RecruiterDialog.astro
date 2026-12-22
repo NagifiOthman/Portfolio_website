@@ -1,22 +1,17 @@
 ---
 import Icon from './Icon.astro';
-import SampleTag from './SampleTag.astro';
 import { profile } from '../data/profile';
 import { formatRange, getInternships } from '../data/collections';
 
 const internships = await getInternships();
 const strongest = internships.find((entry) => entry.data.featured) ?? internships[0];
 const { role, currentGoal, skills, education, links, resumePdf } = profile;
-
-const anySample =
-  [role, currentGoal, skills, education].some((field) => field.sample) ||
-  Boolean(strongest?.data.sample);
 ---
 
 <dialog class="brief" aria-labelledby="brief-title" data-brief>
   <div class="brief__inner">
     <div class="brief__head">
-      <h2 id="brief-title">Me in 30 seconds{anySample && <SampleTag label="Sample details" />}</h2>
+      <h2 id="brief-title">Me in 30 seconds</h2>
       <button class="brief__close" type="button" data-brief-close>
         <Icon name="close" />
         Close
@@ -30,10 +25,13 @@ const anySample =
         <dt>Role</dt>
         <dd>{role.value}</dd>
       </div>
-      <div>
-        <dt>Current goal</dt>
-        <dd>{currentGoal.value}</dd>
-      </div>
+      {/* Left out until the owner writes it: placeholder text never shows here. */}
+      {!currentGoal.sample && (
+        <div>
+          <dt>Current goal</dt>
+          <dd>{currentGoal.value}</dd>
+        </div>
+      )}
       {strongest && (
         <div>
           <dt>Strongest experience</dt>
