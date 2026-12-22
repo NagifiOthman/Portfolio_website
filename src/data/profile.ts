@@ -43,7 +43,7 @@ export const profile: Profile = {
   intro: real(
     'Across three internships at Nokia, I went from figuring out why a deployment failed to owning one myself, then working on how to keep services running through a change.',
   ),
-  currentGoal: sample('The role you want next, and when you can start.'),
+  currentGoal: real('Looking for Summer 2027 internships.'),
   skills: real(['Go', 'Java', 'Python', 'Kubernetes', 'Helm', 'Jenkins', 'Linux']),
   education: real(
     'BSc in Computer Science, University of Ottawa (third year as of December 2026). Dean’s Honour List.',
@@ -52,8 +52,8 @@ export const profile: Profile = {
     'Othman Nagifi. Computer science student at the University of Ottawa. Three internships at Nokia, from CI/CD pipelines to TLS certificates on Kubernetes.',
   ),
   funFact: sample('A harmless fun fact you are happy for anyone to read.'),
-  /* Contact links stay out until the owner chooses which to publish. */
-  links: {},
+  /* Only the links the owner chose to publish. GitHub and LinkedIn stay out until then. */
+  links: { email: 'onagi094@uottawa.ca' },
   /* A public copy: the owner's resume without the phone number. */
   resumePdf: '/resume/Othman_Nagifi_Resume.pdf',
 };

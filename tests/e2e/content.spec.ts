@@ -178,8 +178,8 @@ test.describe('diagrams', () => {
       '/diagrams/nsp-stale-der-tls13.svg',
     );
     await expect(page.locator('figure.diagram img')).toHaveAttribute('alt', /.{40,}/);
-    await expect(page.locator('pre.astro-code')).toHaveCount(2);
-    await expect(page.locator('main .prose h2')).toHaveCount(4);
+    await expect(page.locator('pre.astro-code')).toHaveCount(1);
+    await expect(page.locator('main .prose h2')).toHaveCount(3);
     await expect(
       page.getByRole('link', { name: 'Back to the Bug Graveyard' }).first(),
     ).toHaveAttribute('href', '/after-hours/#graveyard');
@@ -256,6 +256,12 @@ test.describe('one story across the pages', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Software Developer Intern, Nokia');
     await expect(dialog).toContainText('University of Ottawa');
+    await expect(dialog).toContainText('Looking for Summer 2027 internships.');
+    await expect(dialog.getByRole('link', { name: 'onagi094@uottawa.ca' })).toHaveAttribute(
+      'href',
+      'mailto:onagi094@uottawa.ca',
+    );
+    await expect(dialog).not.toContainText(/sample|The role you want next/i);
   });
 
   test('git log prints each position once', async ({ page }) => {

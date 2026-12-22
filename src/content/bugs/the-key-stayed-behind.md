@@ -9,23 +9,9 @@ status: Fixed and covered by regression tests.
 order: 1
 ---
 
-The most useful clue was a word in the client log: **`received`**. After a certificate renewal, some NSP applications could no longer open new connections to PostgreSQL. The Java client reported:
+After a certificate renewal, some NSP applications could no longer open new connections to PostgreSQL. The best clue was the first word of the client's error: **`Received`** `fatal alert: decrypt_error`. The database had sent that error, so it was the one turning the client away.
 
-```text
-Received fatal alert: decrypt_error
-```
-
-I was looking at an error on the client, but the other end of the connection had sent it. What had PostgreSQL just tried to verify?
-
-## One private key, two files
-
-The affected applications ran in Kubernetes and used mutual TLS (mTLS). That meant the database had to verify the application's identity, just as the application had to verify the database's.
-
-At startup, the application took the private key from a mounted Kubernetes Secret and converted it from PEM into a binary PKCS#8 DER file for the PostgreSQL JDBC driver. The conversion didn't create a different key. It gave the driver a copy of the same key in the format it expected.
-
-That distinction mattered when cert-manager renewed the certificate **and rotated the key pair**. Kubernetes updated the mounted certificate and private key. The `.der` file, however, was an output of the startup script, outside the files Kubernetes was updating. The running application now had a perfectly valid new certificate and a perfectly readable old private key.
-
-That explained why the problem only affected some clients. It also explained how a restart could hide it: startup would run the conversion again, this time using the new key.
+At startup, each affected application made its own copy of its private key, in a `.der` file. The renewal replaced the certificate and the key, but not that copy. The application was presenting a new certificate while signing with the old key.
 
 ## Following the handshake
 
@@ -55,13 +41,8 @@ openssl pkey -inform DER -in client.key.der -out client.key.pem
 openssl rsa -in client.key.pem -noout -modulus | openssl sha256
 ```
 
-We changed the affected applications so the conversion ran again when the mounted private key changed, not just when the container started. Once the DER file had been regenerated, the client could sign with the matching key and PostgreSQL could verify the signature on a fresh connection.
-
 ## Making the next occurrence a regression failure
 
-Fixing one application still left a question: how would we catch the next service that made its own startup copy? I helped extend the NSP test platform's certificate-renewal regression with two reusable checks.
+We added a check to our certificate-renewal regression. After a renewal, it confirms that the application's certificate and private key still match, and that a new connection works.
 
-- **Check the files the application actually uses.** After rotation, allow time for the mounted files and derived copy to update. Read the live PEM certificate, decode the application's PKCS#8 DER private key into PEM for inspection, and compare their RSA moduli. If they still differ, report `MODULUS_MISMATCH` against the affected workload. Converting the file changes its representation; it doesn't repair a mismatch.
-- **Prove a new connection works.** For PostgreSQL clients, start a fresh PostgreSQL TLS negotiation from the application environment using the renewed certificate and the key from that DER file. Verify the server and require the mutual TLS handshake to complete. An existing pooled connection could stay healthy without ever presenting the new certificate.
-
-That gave us a check other applications using the same key-conversion pattern could opt into, plus a real connection test for PostgreSQL clients. It also changed the question I ask when testing certificate renewal. Instead of stopping at "Did the Secret change?", I now ask, **"Can the running application prove its identity on the very next connection?"**
+The check isn't tied to this one application. Others that make their own copy of a key can use it too, and if one is left holding an old key, the regression fails.
